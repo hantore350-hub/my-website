@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="kk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101820">
+<title>Qazaq AI</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101820;color:#f5f7fa;font-family:Arial,sans-serif;height:100dvh;display:flex;flex-direction:column}
+header{padding:15px 18px;border-bottom:1px solid #293640;display:flex;align-items:center;gap:10px;font-size:21px;font-weight:bold}
+.logo{width:38px;height:38px;border-radius:12px;background:#10a37f;display:grid;place-items:center}
+#chat{flex:1;overflow:auto;padding:16px;width:100%;max-width:850px;margin:auto}
+.msg{padding:13px 15px;margin:12px 0;border-radius:17px;max-width:90%;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+.user{background:#34404c;margin-left:auto}.ai{background:#202d36;margin-right:auto}
+#welcome{text-align:center;color:#aab8c2;margin:12vh auto 20px}#welcome h1{color:white}
+form{display:flex;gap:9px;padding:12px 14px 16px;width:100%;max-width:850px;margin:auto}
+input{flex:1;min-width:0;background:#202d36;border:1px solid #40515c;color:white;border-radius:25px;padding:15px;font-size:16px;outline:none}
+button{width:50px;height:50px;border:0;border-radius:50%;background:#10a37f;color:white;font-size:22px}
+button:disabled{opacity:.5}small{text-align:center;color:#82919b;padding:0 10px 8px;font-size:11px}
+</style>
+</head>
+<body>
+<header><span class="logo">✦</span> Qazaq AI 🇰🇿</header>
+<main id="chat"><div id="welcome"><h1>Сәлем! Мен Qazaq AI</h1><p>Не білгің келеді?</p></div></main>
+<form id="form"><input id="prompt" placeholder="Хабарлама жаз..." maxlength="6000" autocomplete="off"><button id="send">➤</button></form>
+<small>Жауаптар кейде қате болуы мүмкін. Маңызды ақпаратты тексер.</small>
+<script>
+const chat=document.querySelector('#chat'),form=document.querySelector('#form'),box=document.querySelector('#prompt'),btn=document.querySelector('#send');
+let history=[];
+function add(text,role){document.querySelector('#welcome')?.remove();const d=document.createElement('div');d.className='msg '+role;d.textContent=text;chat.appendChild(d);chat.scrollTop=chat.scrollHeight;return d;}
+form.addEventListener('submit',async e=>{
+ e.preventDefault();const text=box.value.trim();if(!text||btn.disabled)return;
+ box.value='';add(text,'user');history.push({role:'user',content:text});btn.disabled=true;
+ const pending=add('Ойланып жатырмын…','ai');
+ try{
+  const r=await fetch('/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:history})});
+  const data=await r.json();if(!r.ok)throw new Error(data.error||'Сервер қатесі');
+  pending.textContent=data.reply||'Жауап алынбады.';history.push({role:'assistant',content:pending.textContent});
+ }catch(err){pending.textContent='Серверге қосыла алмадым: '+err.message+'\nБұл нұсқа жұмыс істеуі үшін Qazaq AI серверін интернетке орналастыру керек.';history.pop();}
+ finally{btn.disabled=false;box.focus();chat.scrollTop=chat.scrollHeight;}
+});
+</script>
+</body></html>
